@@ -43,49 +43,43 @@ void get_c_impl(void)
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 #define ALIGN (_Alignof(max_align_t))
 #else
+struct align_struct {
+  unsigned char uch;
+  union {
+    void *p;
+    void(*fp)(void);
+    ptrdiff_t ptd;
+    off_t off;
+    size_t sz;
+    ssize_t ssz;
+    char ch;
+    unsigned char uch;
+    short s;
+    unsigned short us;
+    int i;
+    unsigned int ui;
+    long l;
+    unsigned long ul;
+    long long ll;
+    unsigned long long ull;
+    float flt;
+    double dbl;
+    long double ldbl;
+  } u;
+};
 static inline size_t get_max_align_compatibility(void)
 {
-  size_t res = 8;
-  if (sizeof(void*) > res) res *= 2;
-  if (sizeof(void*) > res) res *= 2;
-  if (sizeof(void*) > res) res *= 2;
-  if (sizeof(void*) > res) res *= 2;
-  if (sizeof(void(*)(void)) > res) res *= 2;
-  if (sizeof(void(*)(void)) > res) res *= 2;
-  if (sizeof(void(*)(void)) > res) res *= 2;
-  if (sizeof(void(*)(void)) > res) res *= 2;
-  if (sizeof(ptrdiff_t) > res) res *= 2;
-  if (sizeof(ptrdiff_t) > res) res *= 2;
-  if (sizeof(ptrdiff_t) > res) res *= 2;
-  if (sizeof(ptrdiff_t) > res) res *= 2;
-  if (sizeof(off_t) > res) res *= 2;
-  if (sizeof(off_t) > res) res *= 2;
-  if (sizeof(off_t) > res) res *= 2;
-  if (sizeof(off_t) > res) res *= 2;
-  if (sizeof(size_t) > res) res *= 2;
-  if (sizeof(size_t) > res) res *= 2;
-  if (sizeof(size_t) > res) res *= 2;
-  if (sizeof(size_t) > res) res *= 2;
-  if (sizeof(ssize_t) > res) res *= 2;
-  if (sizeof(ssize_t) > res) res *= 2;
-  if (sizeof(ssize_t) > res) res *= 2;
-  if (sizeof(ssize_t) > res) res *= 2;
-  if (sizeof(long long) > res) res *= 2;
-  if (sizeof(long long) > res) res *= 2;
-  if (sizeof(long long) > res) res *= 2;
-  if (sizeof(long long) > res) res *= 2;
-  if (sizeof(unsigned long long) > res) res *= 2;
-  if (sizeof(unsigned long long) > res) res *= 2;
-  if (sizeof(unsigned long long) > res) res *= 2;
-  if (sizeof(unsigned long long) > res) res *= 2;
-  if (sizeof(double) > res) res *= 2;
-  if (sizeof(double) > res) res *= 2;
-  if (sizeof(double) > res) res *= 2;
-  if (sizeof(double) > res) res *= 2;
-  if (sizeof(long double) > res) res *= 2;
-  if (sizeof(long double) > res) res *= 2;
-  if (sizeof(long double) > res) res *= 2;
-  if (sizeof(long double) > res) res *= 2;
+  size_t res;
+  res = offsetof(struct align_struct, u);
+  res += (res == 0);
+  res--;
+  res |= res >> 1;
+  res |= res >> 2;
+  res |= res >> 4;
+  res |= res >> 8;
+  res |= res >> 16;
+  res |= res >> 32;
+  res++;
   return res;
 }
 #define ALIGN (get_max_align_compatibility())
